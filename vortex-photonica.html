@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Водоворот & Фотоника - MORA Watch</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-black: #000000;
+            --dark-purple: #1a001a;
+            --medium-purple: #330033;
+            --accent-purple: #660066;
+            --bright-purple: #990099;
+            --neon-purple: #cc00cc;
+            --light-purple: #e6b3e6;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, var(--primary-black) 0%, var(--dark-purple) 50%, var(--primary-black) 100%);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Анимированный фон с сеткой */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(102, 0, 102, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(102, 0, 102, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -2;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><filter id="a"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23a)" opacity=".05"/></svg>');
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        header {
+            padding: 1.5rem 2rem;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--accent-purple);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--neon-purple), var(--bright-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px var(--neon-purple));
+        }
+
+        .logo-text {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--white), var(--light-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon-purple), var(--bright-purple));
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::before {
+            width: 100%;
+        }
+
+        .nav-link:hover {
+            color: var(--light-purple);
+        }
+
+        /* Hero Section */
+        .movie-hero {
+            padding: 4rem 2rem;
+            text-align: center;
+            background: radial-gradient(circle at center, var(--medium-purple) 0%, transparent 70%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .back-button {
+            background: linear-gradient(135deg, var(--accent-purple), var(--bright-purple));
+            border: none;
+            color: var(--white);
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 0, 102, 0.4);
+        }
+
+        .movie-title {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--white), var(--light-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(204, 0, 204, 0.5);
+        }
+
+        .movie-subtitle {
+            font-size: 1.4rem;
+            color: var(--light-purple);
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        .status-coming {
+            background: linear-gradient(135deg, var(--accent-purple), var(--bright-purple));
+            color: var(--white);
+            padding: 10px 25px;
+            border-radius: 25px;
+            display: inline-block;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(102, 0, 102, 0.4);
+        }
+
+        /* Main Content */
+        .movie-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .movie-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin-bottom: 4rem;
+            align-items: start;
+        }
+
+        /* Постер */
+        .movie-poster-large {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            border-radius: 20px;
+            background: linear-gradient(45deg, var(--dark-purple), var(--medium-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--accent-purple);
+        }
+
+        .movie-poster-large .placeholder {
+            font-size: 6rem;
+            color: rgba(255, 255, 255, 0.3);
+            padding: 4rem;
+        }
+
+        .movie-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .movie-description {
+            background: linear-gradient(145deg, rgba(26, 0, 26, 0.8), rgba(51, 0, 51, 0.6));
+            padding: 2.5rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(102, 0, 102, 0.3);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .movie-description::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--neon-purple), var(--bright-purple));
+        }
+
+        .movie-description h2 {
+            margin-bottom: 1.5rem;
+            color: var(--white);
+            font-size: 1.8rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .movie-description h2::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-purple), var(--bright-purple));
+        }
+
+        .movie-description p {
+            line-height: 1.8;
+            color: var(--light-purple);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            white-space: pre-line;
+        }
+
+        .movie-details {
+            background: linear-gradient(145deg, rgba(26, 0, 26, 0.8), rgba(51, 0, 51, 0.6));
+            padding: 2.5rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(102, 0, 102, 0.3);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .movie-details::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--neon-purple), var(--bright-purple));
+        }
+
+        .movie-details h2 {
+            margin-bottom: 1.5rem;
+            color: var(--white);
+            font-size: 1.8rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .movie-details h2::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-purple), var(--bright-purple));
+        }
+
+        .detail-item {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: var(--light-purple);
+            min-width: 180px;
+            font-size: 1.1rem;
+        }
+
+        .detail-value {
+            color: var(--white);
+            font-size: 1.1rem;
+        }
+
+        .age-rating {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: var(--primary-black);
+            color: var(--white);
+            margin-left: 10px;
+            border: 2px solid var(--accent-purple);
+        }
+
+        .video-placeholder {
+            background: linear-gradient(145deg, rgba(26, 0, 26, 0.8), rgba(51, 0, 51, 0.6));
+            padding: 4rem 2rem;
+            text-align: center;
+            border-radius: 20px;
+            margin-top: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(102, 0, 102, 0.3);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--neon-purple), var(--bright-purple));
+        }
+
+        .video-placeholder h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--white);
+        }
+
+        .video-placeholder p {
+            font-size: 1.2rem;
+            color: var(--light-purple);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .video-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            display: block;
+            background: linear-gradient(135deg, var(--neon-purple), var(--bright-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(180deg, var(--primary-black) 0%, var(--dark-purple) 100%);
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+            border-top: 1px solid var(--accent-purple);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .social-links {
+            margin: 2rem 0;
+        }
+
+        .telegram-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--bright-purple));
+            color: var(--white);
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .telegram-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 0, 102, 0.4);
+        }
+
+        .copyright {
+            margin-top: 2rem;
+            color: var(--light-purple);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 968px) {
+            .movie-content {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+            
+            .movie-poster-large {
+                max-width: 400px;
+            }
+            
+            .movie-title {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .movie-container {
+                padding: 2rem 1.5rem;
+            }
+            
+            .movie-poster-large {
+                max-width: 350px;
+            }
+            
+            .movie-title {
+                font-size: 2.5rem;
+            }
+            
+            .movie-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .movie-description,
+            .movie-details {
+                padding: 2rem;
+            }
+            
+            .detail-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .detail-label {
+                min-width: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .movie-poster-large {
+                max-width: 300px;
+            }
+            
+            .movie-title {
+                font-size: 2rem;
+            }
+            
+            .video-placeholder {
+                padding: 3rem 1.5rem;
+            }
+            
+            .video-placeholder h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-purple);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--accent-purple), var(--bright-purple));
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, var(--bright-purple), var(--neon-purple));
+        }
+    </style>
+</head>
+<body>
+    <!-- Анимированный фон -->
+    <div class="grid-bg"></div>
+    <div class="noise"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">🎬</div>
+                <div class="logo-text">THE MORA CUT</div>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link">ГЛАВНАЯ</a>
+                <a href="index.html" class="nav-link">ПРОЕКТЫ</a>
+                <a href="index.html" class="nav-link">НОВОСТИ</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="movie-hero">
+        <a href="index.html" class="back-button">← НАЗАД К КАТАЛОГУ</a>
+        <h1 class="movie-title">Водоворот & Фотоника</h1>
+        <p class="movie-subtitle">Научная фантастика, Приключения</p>
+        <span class="status-coming">СКОРО</span>
+    </section>
+
+    <div class="movie-container">
+        <div class="movie-content">
+            <div class="movie-poster-large">
+                <div class="placeholder">⚡</div>
+            </div>
+            
+            <div class="movie-info">
+                <div class="movie-description">
+                    <h2>ОПИСАНИЕ</h2>
+                    <p>Дуэт невероятных героев с противоположными способностями. Водоворот может управлять водными массами и создавать мощные течения, в то время как Фотоника обладает контролем над световыми частицами.
+
+Вместе они сталкиваются с угрозой, которая бросает вызов самим законам физики. Их приключение приведет к открытию новых измерений и столкновению с силами, о которых человечество даже не подозревало.</p>
+                </div>
+                
+                <div class="movie-details">
+                    <h2>ДЕТАЛИ ПРОЕКТА</h2>
+                    <div class="detail-item">
+                        <span class="detail-label">Статус:</span>
+                        <span class="detail-value">Скоро</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Ожидаемая дата:</span>
+                        <span class="detail-value">2027 год</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Продолжительность:</span>
+                        <span class="detail-value">~130 минут</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Возрастной рейтинг:</span>
+                        <span class="detail-value">16+ <span class="age-rating">16+</span></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Режиссер:</span>
+                        <span class="detail-value">MORA Studios</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="video-placeholder">
+            <span class="video-icon">🎥</span>
+            <h2>ФИЛЬМ СКОРО БУДЕТ ДОСТУПЕН</h2>
+            <p>Мы работаем над созданием этого проекта. Следите за обновлениями!</p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p>© 2025 MORA STUDIOS | СОЗДАНО С ❤️</p>
+            <div class="social-links">
+                <a href="https://t.me/morastudios" target="_blank" class="telegram-button">
+                    📢 НАШ TELEGRAM
+                </a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

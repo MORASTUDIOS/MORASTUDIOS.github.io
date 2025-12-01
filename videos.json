@@ -1,0 +1,18 @@
+{
+    "movies": [
+        {
+            "id": 1,
+            "title": "Реван: Иней",
+            "description": "Скоро...",
+            "videoUrl": "https://ваше-хранилище.com/film1.mp4",
+            "thumbnail": "https://ваше-хранилище.com/preview1.jpg"
+        },
+        {
+            "id": 2, 
+            "title": "Светоносцы",
+            "description": "Скоро...",
+            "videoUrl": "https://ваше-хранилище.com/film2.mp4",
+            "thumbnail": "https://ваше-хранилище.com/preview2.jpg"
+        }
+    ]
+}
